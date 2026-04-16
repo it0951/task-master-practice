@@ -1,0 +1,389 @@
+<context>
+# Overview
+
+모바일 웹 청첩장은 결혼식 하객에게 URL 하나로 전달되는 감성적 온라인 초대장이다. 종이 청첩장의 물리적 한계(배송 비용, 분실, 정보 수정 불가)를 해결하고, 카카오톡 공유 한 번으로 즉시 전달 가능한 디지털 경험을 제공한다.
+
+헤더/푸터 없는 원페이지 랜딩 구조로 구성되며, 스크롤 기반 스토리텔링과 생동감 있는 트랜지션 효과를 통해 결혼식의 감성과 품격을 디지털로 전달한다.
+
+> **이 PRD의 범위:** UI 구현에만 집중한다. 외부 API 연동(Kakao Maps, Kakao SDK), 백엔드(RSVP 저장), 인프라(Vercel 배포)는 모두 후속 단계에서 처리하며, 현재 문서에 포함하지 않는다. 모든 데이터는 `wedding.config.ts` 정적 파일로 관리한다.
+
+**대상 사용자:**
+- 결혼식 하객 (모바일로 청첩장을 수신하는 사람)
+- 신랑/신부 (청첩장을 커스터마이징하는 주체)
+
+---
+
+# Core Features
+
+## 1. Hero 섹션 (메인 표지)
+- **무엇을 하는가:** 전체화면 커버 이미지 위에 신랑/신부 이름, 날짜를 표시하는 첫 화면
+- **왜 중요한가:** 하객의 첫인상을 결정하며 감성적 몰입의 시작점
+- **동작 방식:** 페이지 로드 시 텍스트 요소 순차 슬라이드업(stagger 0.2s), 스크롤 유도 아이콘 바운스 애니메이션
+
+## 2. 인사말 섹션
+- **무엇을 하는가:** 신랑/신부 메시지와 양가 부모님 이름 전달
+- **왜 중요한가:** 종이 청첩장의 핵심 콘텐츠를 디지털로 재현
+- **동작 방식:** 스크롤 진입 시 텍스트 라인별 페이드인 슬라이드업
+
+## 3. 포토 갤러리
+- **무엇을 하는가:** 커플 사진 3~6장을 슬라이더로 전시, 클릭 시 라이트박스 전체화면 보기
+- **왜 중요한가:** 시각적 감성을 극대화하는 핵심 콘텐츠
+- **동작 방식:** 모바일 스와이프 지원, 스프링 물리 드래그 효과, 라이트박스 zoom 트랜지션
+
+## 4. 날짜 & 카운트다운
+- **무엇을 하는가:** 결혼식 날짜 대형 타이포그래피 강조, 실시간 D-Day 카운트다운(일/시/분/초)
+- **왜 중요한가:** 날짜 인식 강화 및 기대감 형성
+- **동작 방식:** 초 단위 flip 숫자 애니메이션, 날짜 blur → 선명 진입 효과
+
+## 5. 오시는 길 (지도 플레이스홀더)
+- **무엇을 하는가:** 예식장 이름/주소/교통편 안내 UI, 지도 영역은 플레이스홀더로 표시
+- **왜 중요한가:** 하객이 가장 자주 확인하는 실용 정보
+- **동작 방식:** 자가용/대중교통/주차 탭 전환 슬라이드 페이드, 지도 영역은 정적 이미지 또는 빈 컨테이너로 대체
+
+## 6. 혼주 소개
+- **무엇을 하는가:** 신랑/신부 측 부모님 성함 표시, 연락처 표시
+- **왜 중요한가:** 종이 청첩장의 기본 정보 구성 요소
+- **동작 방식:** 좌우 카드 슬라이드인 애니메이션
+
+## 7. RSVP 폼 UI
+- **무엇을 하는가:** 참석/불참 선택 버튼, 이름/연락처/동반인원/메시지 입력 폼 UI
+- **왜 중요한가:** UI 완성도 확인 및 향후 백엔드 연동을 위한 준비
+- **동작 방식:** 폼 필드 순차 stagger 진입 애니메이션, 제출 버튼 클릭 시 완료 체크마크 SVG 드로잉 애니메이션 (실제 제출 없음 — UI 시뮬레이션만)
+
+## 8. 마음 전하기 (계좌번호)
+- **무엇을 하는가:** 신랑/신부 측 계좌번호 표시, 클립보드 복사 버튼
+- **왜 중요한가:** 하객이 가장 빠르게 활용하는 실용 기능
+- **동작 방식:** 카드 탭 시 3D flip 애니메이션으로 계좌 공개, 복사 시 토스트 슬라이드업
+
+## 9. 마무리 & 공유
+- **무엇을 하는가:** 감성적 클로징 문구, URL 복사 공유 버튼
+- **왜 중요한가:** 청첩장의 자연스러운 마무리와 재배포 유도
+- **동작 방식:** 전체 섹션 페이드인, 공유 버튼 hover scale 효과
+
+---
+
+# User Experience
+
+## 사용자 페르소나
+
+**페르소나 A — 하객 (모바일 수신자)**
+- 카카오톡으로 링크 수신 후 스마트폰으로 확인
+- 관심 정보 순서: 날짜/시간 → 오시는 길 → 계좌번호 → RSVP
+- 기대: 빠른 로딩, 직관적 탐색
+
+**페르소나 B — 신랑/신부**
+- `wedding.config.ts` 파일 하나만 수정해서 모든 정보 교체
+- 관심: 디자인 완성도, 모바일에서의 실제 느낌
+
+## 핵심 사용자 플로우
+
+```
+[링크 수신]
+    → Hero (이름/날짜 첫인상)
+    → 인사말 (감성적 메시지)
+    → 갤러리 (사진 감상)
+    → 날짜/카운트다운 (날짜 재확인)
+    → 오시는 길 (위치/교통 확인)
+    → 혼주 소개
+    → RSVP (참석 의사)
+    → 계좌번호 복사
+    → 공유 및 마무리
+```
+
+## UI/UX 원칙
+
+**컬러 팔레트 (기본 웜 골드 테마)**
+```
+Primary Background : #FAFAF8  (웜 화이트)
+Primary Text       : #2C2C2C  (딥 차콜)
+Accent             : #C9A96E  (골드)
+Secondary Accent   : #D4B8A0  (로즈 베이지)
+Subtle Border      : #E8E0D8  (웜 그레이)
+```
+> CSS 변수(`--color-accent` 등)로 관리 — 테마 교체 시 변수값만 수정
+
+**타이포그래피**
+| 역할 | 폰트 | 크기 |
+|------|------|------|
+| 메인 타이틀 | Cormorant Garamond / Noto Serif KR | 36–48px |
+| 섹션 제목 | Playfair Display / Noto Serif KR | 22–28px |
+| 본문 | Noto Sans KR | 14–16px |
+| 날짜 강조 | Cormorant Garamond | 48–64px |
+
+**레이아웃 규칙**
+- 최대 너비: `max-w-[430px]`, 데스크탑에서 중앙 정렬
+- 섹션 여백: `py-16` ~ `py-24`, 내부 패딩: `px-6`
+
+**애니메이션 공통 스펙**
+```
+진입 기본값  : opacity: 0, translateY: 20px
+완료값       : opacity: 1, translateY: 0
+duration     : 0.6s
+easing       : cubic-bezier(0.22, 1, 0.36, 1)
+stagger      : 0.15s
+트리거       : IntersectionObserver threshold 0.2
+```
+</context>
+
+<PRD>
+# Technical Architecture
+
+## 시스템 컴포넌트
+
+외부 서비스 의존성 없이 동작하는 순수 프론트엔드 구조.
+
+```
+src/
+├── app/
+│   └── page.tsx                    # 단일 페이지 진입점
+├── components/
+│   ├── sections/                   # 9개 섹션 컴포넌트
+│   │   ├── HeroSection.tsx
+│   │   ├── GreetingSection.tsx
+│   │   ├── GallerySection.tsx
+│   │   ├── DateSection.tsx
+│   │   ├── LocationSection.tsx
+│   │   ├── FamilySection.tsx
+│   │   ├── RsvpSection.tsx
+│   │   ├── GiftSection.tsx
+│   │   └── ClosingSection.tsx
+│   └── ui/                         # 재사용 원자 컴포넌트
+│       ├── AnimatedText.tsx         # IntersectionObserver 진입 애니메이션 래퍼
+│       ├── Countdown.tsx            # 실시간 D-Day 카운터
+│       ├── Lightbox.tsx             # 갤러리 전체화면 뷰어
+│       ├── FlipCard.tsx             # 계좌번호 3D flip 카드
+│       ├── Tabs.tsx                 # 교통편 탭 컴포넌트
+│       └── Toast.tsx                # 클립보드 복사 완료 알림
+├── hooks/
+│   ├── useIntersectionObserver.ts   # 스크롤 진입 감지
+│   └── useCountdown.ts             # D-Day 실시간 계산
+├── data/
+│   └── wedding.config.ts           # 모든 콘텐츠 데이터 중앙 관리
+└── styles/
+    └── globals.css                 # CSS 변수(테마), Tailwind base
+```
+
+## 데이터 모델
+
+백엔드 없이 `wedding.config.ts` 단일 파일로 모든 데이터 관리.
+
+```typescript
+// data/wedding.config.ts
+export const weddingConfig = {
+  groom: {
+    name: "홍길동",
+    fatherName: "홍판서",
+    motherName: "춘향모",
+    phone: "010-0000-0000",
+    account: { bank: "국민은행", number: "123-456-789012" }
+  },
+  bride: {
+    name: "성춘향",
+    fatherName: "성이한",
+    motherName: "월매",
+    phone: "010-0000-0000",
+    account: { bank: "신한은행", number: "987-654-321098" }
+  },
+  ceremony: {
+    date: "2025-10-11",           // YYYY-MM-DD
+    time: "12:00",                // HH:MM
+    venue: "그랜드 웨딩홀",
+    address: "서울특별시 강남구 테헤란로 123",
+    transport: {
+      car: "올림픽대로 → 테헤란로 진입, 건물 지하 주차장 이용",
+      subway: "2호선 강남역 3번 출구 도보 5분",
+      bus: "140, 360번 강남역 하차",
+      parking: "건물 지하 2시간 무료"
+    }
+  },
+  greetingMessage: "두 사람이 하나가 됩니다...",
+  gallery: [
+    "/images/photo1.jpg",
+    "/images/photo2.jpg",
+    "/images/photo3.jpg",
+    "/images/photo4.jpg"
+  ]
+}
+```
+
+## 외부 의존성 (현재 단계 제외)
+
+아래 항목들은 UI 구현 완료 후 다음 단계에서 연동한다. 현재는 플레이스홀더 UI로 대체.
+
+| 항목 | 현재 처리 방식 | 추후 연동 |
+|------|--------------|----------|
+| Kakao Maps | 정적 지도 이미지 또는 빈 컨테이너 | Kakao Maps JS SDK |
+| 카카오톡 공유 | URL 복사 버튼으로 대체 | Kakao Share SDK |
+| RSVP 저장 | 제출 UI만 구현, 실제 저장 없음 | Supabase / Firebase |
+| 배포 | 로컬 개발 서버(`localhost`) | Vercel |
+
+---
+
+# Development Roadmap
+
+## Phase 1 — 프로젝트 기반 셋업
+
+**목표:** 코드를 작성하기 전 모든 개발 기반을 확립한다.
+
+- Next.js 14 (App Router) + TailwindCSS v3 프로젝트 생성
+- Google Fonts 연결: Cormorant Garamond, Playfair Display, Noto Serif KR, Noto Sans KR
+- `globals.css` CSS 변수 테마 시스템 작성 (컬러 팔레트 전체)
+- `tailwind.config.js` 커스텀 애니메이션 키프레임 등록 (fadeUp, flip, checkmark)
+- `wedding.config.ts` 더미 데이터로 전체 구조 완성
+- `useIntersectionObserver` 훅 구현 및 단독 테스트
+- `AnimatedText` 래퍼 컴포넌트 구현 (opacity + translateY, stagger prop 지원)
+- `page.tsx`에 섹션 컴포넌트 빈 껍데기 전체 나열 (import 구조 확립)
+
+## Phase 2 — 정적 섹션 구현 (상단 → 하단 순서)
+
+**목표:** 애니메이션 없이 모든 섹션의 레이아웃과 콘텐츠를 완성한다. 이 단계에서 화면 구성이 100% 보여야 한다.
+
+- **HeroSection:** 전체화면 배경 이미지(`object-cover`), 이름/날짜 텍스트, 스크롤 유도 아이콘
+- **GreetingSection:** 인사말 본문, 신랑/신부 이름 서명 영역
+- **GallerySection:** 정적 이미지 그리드 (2열), `wedding.config.ts`의 gallery 배열 렌더링
+- **DateSection:** 날짜 대형 타이포그래피, D-Day 숫자 정적 표시 (카운트다운 없이)
+- **LocationSection:** 지도 플레이스홀더 박스(`bg-gray-100` 회색 영역), 주소/장소명 텍스트, 교통편 탭 UI (정적)
+- **FamilySection:** 신랑/신부측 2컬럼 카드, 이름/연락처 텍스트
+- **RsvpSection:** 참석/불참 버튼, 이름/연락처/동반인원/메시지 입력 필드 레이아웃
+- **GiftSection:** 신랑/신부측 계좌 카드 레이아웃, 계좌번호 텍스트, 복사 버튼 UI
+- **ClosingSection:** 마무리 문구, 공유 버튼 UI
+
+## Phase 3 — 인터랙션 및 애니메이션 적용
+
+**목표:** Phase 2의 정적 UI에 생동감을 부여한다. 각 항목은 독립적으로 추가 가능.
+
+- **전체 섹션:** `AnimatedText` 래퍼 적용 — 스크롤 진입 시 fadeUp 애니메이션
+- **HeroSection:** 텍스트 요소 순차 stagger 슬라이드업, 배경 Parallax 스크롤 효과
+- **GreetingSection:** SVG stroke-dashoffset 서명 핸드라이팅 드로잉
+- **GallerySection:** 스와이프 슬라이더 전환, scale-in 진입 애니메이션, Lightbox 컴포넌트 구현
+- **DateSection:** `useCountdown` 훅 연결, flip 숫자 애니메이션 (초 단위)
+- **LocationSection:** 탭 전환 슬라이드 페이드 애니메이션
+- **FamilySection:** 좌우 카드 슬라이드인
+- **RsvpSection:** 폼 필드 stagger 진입, 제출 완료 체크마크 SVG 드로잉 애니메이션
+- **GiftSection:** FlipCard 3D 회전 (탭 시 계좌 공개), Toast 슬라이드업 (복사 완료)
+- **ClosingSection:** 버튼 hover scale 효과
+
+---
+
+# Logical Dependency Chain
+
+```
+[Phase 1] 기반 셋업
+    ├── tailwind.config.js 커스텀 키프레임
+    ├── globals.css CSS 변수
+    ├── wedding.config.ts 데이터 구조
+    └── useIntersectionObserver + AnimatedText
+              ↓
+              ↓ 모든 섹션이 이 두 가지에 의존
+              ↓
+[Phase 2] 정적 섹션 (섹션 간 의존 없음 — 병렬 개발 가능)
+    ├── Hero          (독립)
+    ├── Greeting      (독립)
+    ├── Gallery       (독립, 이미지 파일 필요)
+    ├── Date          (독립, wedding.config.date 필요)
+    ├── Location      (독립, 지도 플레이스홀더)
+    ├── Family        (독립)
+    ├── Rsvp          (독립, 제출 동작 없음)
+    ├── Gift          (독립, 클립보드 API 사용)
+    └── Closing       (독립)
+              ↓
+              ↓ Phase 2 완료 후 → 전체 화면 UI 100% 확인
+              ↓
+[Phase 3] 애니메이션 레이어 (각 항목 독립 추가 가능)
+    ├── AnimatedText 적용 (모든 섹션 — 일괄 작업)
+    ├── Parallax      (HeroSection 내부)
+    ├── SVG 드로잉    (GreetingSection 내부)
+    ├── Swiper + Lightbox (GallerySection 내부)
+    ├── Countdown flip (DateSection 내부, useCountdown 필요)
+    ├── Tab 애니메이션 (LocationSection 내부)
+    ├── FlipCard      (GiftSection 내부)
+    └── Toast         (GiftSection 내부)
+```
+
+**핵심 원칙:**
+- Phase 1 완료 전에는 Phase 2 어떤 섹션도 시작하지 않는다
+- Phase 2는 섹션 간 의존이 없으므로 원하는 순서대로 작업 가능
+- Phase 3은 Phase 2가 완전히 끝난 뒤 시작하며, 각 애니메이션은 다른 섹션에 영향을 주지 않는다
+- `useCountdown`은 DateSection의 정적 표시가 먼저 완성된 뒤 훅만 연결하면 된다
+
+---
+
+# Risks and Mitigations
+
+## 기술적 리스크
+
+| 리스크 | 가능성 | 영향 | 대응 방안 |
+|--------|--------|------|-----------|
+| 한글 폰트(Noto Serif KR) 로딩 지연으로 레이아웃 밀림 | 고 | 중 | `font-display: swap` 설정, 서브셋 URL 파라미터 사용(`&subset=korean`) |
+| 모바일 Parallax 성능 저하 (저사양 기기) | 중 | 중 | `prefers-reduced-motion` 미디어쿼리로 감지 시 비활성화, `requestAnimationFrame` 사용 |
+| 갤러리 스와이프와 페이지 스크롤 충돌 | 중 | 중 | 수평 드래그 시 `e.preventDefault()`, 수직은 통과하도록 방향 판별 로직 구현 |
+| FlipCard CSS 3D 변환 Safari 렌더링 이슈 | 중 | 저 | `-webkit-backface-visibility: hidden` 적용, Safari 15+ 실기기 테스트 |
+| 클립보드 API 미지원 구형 브라우저 | 저 | 저 | `navigator.clipboard` 미지원 시 `execCommand('copy')` fallback |
+
+## MVP 범위 리스크
+
+- **리스크:** Phase 3 애니메이션을 Phase 2와 동시에 작업하다가 레이아웃이 불안정해짐
+- **대응:** Phase 2 완료 후 스크린샷으로 레이아웃 전체 확인, 이후 Phase 3 진입. 애니메이션은 없어도 화면이 완성된 상태여야 한다
+
+- **리스크:** 갤러리 실제 사진이 없어 레이아웃 비율이 실제와 다르게 보임
+- **대응:** Phase 2 시작 전 `public/images/`에 placeholder 이미지(400×600 세로형) 4장 준비
+
+---
+
+# Appendix
+
+## TailwindCSS 커스텀 설정 (애니메이션)
+
+```javascript
+// tailwind.config.js
+module.exports = {
+  theme: {
+    extend: {
+      animation: {
+        'fade-up':   'fadeUp 0.6s cubic-bezier(0.22, 1, 0.36, 1) forwards',
+        'fade-in':   'fadeIn 0.6s ease forwards',
+        'flip':      'flip 0.5s cubic-bezier(0.22, 1, 0.36, 1)',
+        'bounce-slow': 'bounce 2s infinite',
+      },
+      keyframes: {
+        fadeUp: {
+          '0%':   { opacity: '0', transform: 'translateY(20px)' },
+          '100%': { opacity: '1', transform: 'translateY(0)' },
+        },
+        fadeIn: {
+          '0%':   { opacity: '0' },
+          '100%': { opacity: '1' },
+        },
+        flip: {
+          '0%':   { transform: 'rotateY(0deg)' },
+          '100%': { transform: 'rotateY(180deg)' },
+        },
+      },
+    },
+  },
+}
+```
+
+## CSS 변수 테마 구조
+
+```css
+/* globals.css */
+:root {
+  --color-bg:        #FAFAF8;
+  --color-text:      #2C2C2C;
+  --color-accent:    #C9A96E;
+  --color-accent-2:  #D4B8A0;
+  --color-border:    #E8E0D8;
+}
+```
+
+## Phase 2 완료 기준 체크리스트
+
+- [ ] 모든 9개 섹션이 `page.tsx`에 렌더링됨
+- [ ] `wedding.config.ts` 데이터가 모든 섹션에 올바르게 표시됨
+- [ ] 모바일(390px) 기준 레이아웃 깨짐 없음
+- [ ] 갤러리 이미지 4장 정상 표시
+- [ ] 계좌번호 복사 버튼 동작 (Toast 표시)
+- [ ] RSVP 폼 필드 입력 가능 상태
+- [ ] 참석/불참 버튼 선택 상태 토글 동작
+</PRD>

@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="600" viewBox="0 0 400 600">
+  <rect width="400" height="600" fill="#E8E0D8"/>
+  <rect x="160" y="240" width="80" height="80" rx="40" fill="#C9A96E" opacity="0.5"/>
+  <text x="200" y="360" font-family="serif" font-size="16" fill="#C9A96E" text-anchor="middle">Photo 1</text>
+</svg>

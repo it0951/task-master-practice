@@ -1,0 +1,8 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(npx create-next-app@latest wedding-invitation --typescript --tailwind --eslint --app --src-dir --import-alias '@/*' --yes)",
+      "Bash(npx task-master *)"
+    ]
+  }
+}
